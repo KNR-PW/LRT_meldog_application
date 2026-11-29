@@ -14,6 +14,7 @@
 #include "backend/gamepad_controller.hpp"
 #include "backend/diagnostics_node.hpp"
 #include "backend/diagnostics_bridge.hpp"
+#include "backend/joint_state_publisher.hpp"
 
 int main(int argc, char** argv)
 {
@@ -27,6 +28,9 @@ int main(int argc, char** argv)
 
     auto diagnosticsNode =
         std::make_shared<backend::DiagnosticsNode>();
+
+    auto jointStatePublisher =
+        std::make_shared<backend::JointStatePublisher>();
 
     backend::DiagnosticsBridge diagnosticsBridge;
 
@@ -60,6 +64,7 @@ int main(int argc, char** argv)
 
     rclcpp::executors::SingleThreadedExecutor executor;
     executor.add_node(diagnosticsNode);
+    executor.add_node(jointStatePublisher);
 
     QTimer rosTimer;
     QObject::connect(
@@ -80,6 +85,7 @@ int main(int argc, char** argv)
     view.rootContext()->setContextProperty("appController", &appController);
     view.rootContext()->setContextProperty("gamepadController", &gamepadController);
     view.rootContext()->setContextProperty("diagnosticsBridge", &diagnosticsBridge);
+    view.rootContext()->setContextProperty("jointStatePublisher", jointStatePublisher.get());
 
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setSource(QUrl("qrc:/main.qml"));
@@ -89,7 +95,9 @@ int main(int argc, char** argv)
 
     rosTimer.stop();
     executor.remove_node(diagnosticsNode);
+    executor.remove_node(jointStatePublisher);
     diagnosticsNode.reset();
+    jointStatePublisher.reset();
     rclcpp::shutdown();
 
     return result;

@@ -24,14 +24,14 @@ add_executable(LRT_meldog_application
   app/main.cpp
   backend/app_controller.cpp
   backend/gamepad_controller.cpp
+  backend/joint_state_publisher.cpp
   qml/resources.qrc
   include/backend/app_controller.hpp
   include/backend/gamepad_controller.hpp
+  include/backend/joint_state_publisher.hpp
   backend/diagnostics_node.cpp
   backend/diagnostics_bridge.cpp
-
   include/backend/diagnostics_bridge.hpp
-  include/backend/app_controller.hpp
   include/backend/diagnostics_node.hpp
 )
 
@@ -65,5 +65,3 @@ if(BUILD_TESTING)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 endif()
-
-ament_package()

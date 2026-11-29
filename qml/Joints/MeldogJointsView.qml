@@ -33,14 +33,23 @@ Item {
 
     function _initValues() {
         const o = {}
-        for (let i = 0; i < jointNames.length; i++)
-            o[jointNames[i]] = 0
+        for (let i = 0; i < jointNames.length; i++) {
+            const jName = jointNames[i]
+            o[jName] = (typeof jointStatePublisher !== "undefined" && jointStatePublisher)
+                       ? jointStatePublisher.getJointPosition(jName)
+                       : 0
+        }
         _values = o
         selectedJointIndex = 0
         stickY = 0.0
     }
 
-    function resetAll() { _initValues() }
+    function resetAll() {
+        if (typeof jointStatePublisher !== "undefined" && jointStatePublisher) {
+            jointStatePublisher.resetAllJoints()
+        }
+        _initValues()
+    }
 
     function cycleSelectedJoint(step) {
         if (!jointNames || jointNames.length === 0)
@@ -62,6 +71,10 @@ Item {
         const copy = Object.assign({}, _values)
         copy[jName] = next
         _values = copy
+
+        if (typeof jointStatePublisher !== "undefined" && jointStatePublisher) {
+            jointStatePublisher.setJointPosition(jName, next)
+        }
     }
 
     onJointNamesChanged: _initValues()
@@ -307,6 +320,10 @@ Item {
                                                     const copy = Object.assign({}, root._values)
                                                     copy[jName] = newVal
                                                     root._values = copy
+
+                                                    if (typeof jointStatePublisher !== "undefined" && jointStatePublisher) {
+                                                        jointStatePublisher.setJointPosition(jName, newVal)
+                                                    }
                                                 }
                                             }
                                         }
