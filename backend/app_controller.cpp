@@ -60,8 +60,8 @@ void AppController::launchRviz()
     const QString program = "ros2";
     const QStringList arguments{
         "launch",
-        "meldog_description",
-        "meldog_rviz.launch.xml"
+        "LRT_meldog_application",
+        "meldog_app_rviz.launch.xml"
     };
 
     qDebug() << "Program:" << program;
